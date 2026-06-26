@@ -32,7 +32,7 @@ Environment variables:
 """
 
 from __future__ import annotations
-
+from config import GEMINI_API_KEY, QDRANT_URL, QDRANT_API_KEY
 import hashlib
 import json
 import os
@@ -58,26 +58,21 @@ from qdrant_client.models import (
 from tqdm import tqdm
 
 
-# ──────────────────────────────────────────────
-# CONFIG
-# ──────────────────────────────────────────────
 
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "YOUR_GEMINI_API_KEY")
-QDRANT_URL     = os.getenv("QDRANT_URL",     "https://your-cluster.qdrant.io")
-QDRANT_API_KEY = os.getenv("QDRANT_API_KEY", "YOUR_QDRANT_API_KEY")
+# 
+# GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "YOUR_GEMINI_API_KEY")
+# QDRANT_URL     = os.getenv("QDRANT_URL",     "https://your-cluster.qdrant.io")
+# QDRANT_API_KEY = os.getenv("QDRANT_API_KEY", "YOUR_QDRANT_API_KEY")
 
 COLLECTION_NAME          = "pptx_rag"
 MANIFEST_COLLECTION_NAME = "pptx_rag_manifest"   # file-level registry
-EMBEDDING_MODEL          = "models/text-embedding-004"  # 768-dim, free
-EMBEDDING_DIM            = 768
+EMBEDDING_MODEL          = "models/gemini-embedding-001" 
+EMBEDDING_DIM            = 3072
 CHUNK_MAX_TOKENS         = 400
 EMBED_BATCH_SIZE         = 100
 EMBED_SLEEP_SEC          = 0.05
 
 
-# ──────────────────────────────────────────────
-# DATA MODEL
-# ──────────────────────────────────────────────
 
 @dataclass
 class Chunk:
@@ -126,9 +121,7 @@ class ManifestEntry:
         }
 
 
-# ──────────────────────────────────────────────
-# FILE HASHING
-# ──────────────────────────────────────────────
+
 
 def sha256_file(path: Path) -> str:
     h = hashlib.sha256()
@@ -138,9 +131,6 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
-# ──────────────────────────────────────────────
-# MANIFEST  (stored in Qdrant as a zero-vector collection)
-# ──────────────────────────────────────────────
 
 def ensure_manifest_collection(client: QdrantClient) -> None:
     """
